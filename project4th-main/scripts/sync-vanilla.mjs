@@ -4,8 +4,8 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, '..');
-const src = path.join(root, 'vanilla');
-const dest = path.join(root, 'public', 'vanilla');
+const src = path.join(root, 'backend', 'vanilla');
+const dest = path.join(root, 'frontend', 'public', 'vanilla');
 
 if (!fs.existsSync(src)) {
   console.warn('sync-vanilla: source folder missing, skipping');

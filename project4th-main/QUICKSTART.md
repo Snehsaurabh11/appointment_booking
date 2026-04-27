@@ -2,6 +2,11 @@
 
 ## 🚀 Get Started in 5 Minutes
 
+### Project Structure
+- **`frontend/`**: React + Vite client (UI)
+- **`backend/`**: Express + MongoDB API (server)
+- **`api/`**: Vercel serverless entry that points to the backend app
+
 ### Step 1: Install Dependencies
 ```bash
 npm install
