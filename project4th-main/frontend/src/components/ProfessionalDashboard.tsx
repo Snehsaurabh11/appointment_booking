@@ -3,6 +3,9 @@ import { api, Professional, Service, TimeSlot, Booking, ProfessionalType } from 
 import { useAuth } from '../contexts/AuthContext';
 import { Calendar, Clock, User, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { SupportChat } from './SupportChat';
+import { AnimatePresence, motion } from 'framer-motion';
+import { StatusBadge } from './ui/StatusBadge';
+import { Card } from './ui/Card';
 
 export function ProfessionalDashboard() {
   const { user } = useAuth();
@@ -133,45 +136,66 @@ export function ProfessionalDashboard() {
     }
   };
 
-  const bookingStatusBadge = (status: string) => {
-    const map: Record<string, string> = {
-      confirmed: 'bg-emerald-50 text-emerald-800 ring-emerald-600/15',
-      pending: 'bg-amber-50 text-amber-900 ring-amber-600/15',
-      cancelled: 'bg-rose-50 text-rose-800 ring-rose-600/15',
-      completed: 'bg-slate-100 text-slate-700 ring-slate-500/15',
-    };
-    return map[status] ?? 'bg-slate-100 text-slate-700 ring-slate-500/15';
-  };
+  // UI-only: centralized badge styling in StatusBadge component
 
   if (loading) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-slate-200 border-t-brand-600" />
-        <p className="text-sm font-medium text-slate-600">Loading your workspace…</p>
+        <p className="text-secondary text-sm font-medium">Loading your workspace…</p>
       </div>
     );
   }
 
+  const isSameDay = (a: Date, b: Date) =>
+    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+  const now = new Date();
+  const upcomingStatuses = new Set(['pending', 'confirmed']);
+  const upcomingTodayCount = bookings.filter((b) => {
+    const start = new Date(b.timeSlotId?.startTime);
+    return (
+      upcomingStatuses.has(b.status) &&
+      !Number.isNaN(start.getTime()) &&
+      isSameDay(start, now) &&
+      start.getTime() >= now.getTime()
+    );
+  }).length;
+  const upcomingCount = bookings.filter((b) => upcomingStatuses.has(b.status)).length;
+  const completedCount = bookings.filter((b) => b.status === 'completed').length;
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-10">
-        <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">Professional</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Dashboard</h1>
-        <p className="mt-2 text-slate-300">
-          Signed in as <span className="font-medium text-white">{user?.fullName}</span>. Update your profile,
-          publish availability, and respond to bookings.
-        </p>
-        <div className="mt-5 max-w-2xl overflow-hidden rounded-2xl border border-white/80 bg-white/80 p-2 shadow-ui backdrop-blur-sm">
-          <img
-            src="/images/ointmentpro_landing_mockup.svg"
-            alt="Professional dashboard illustration"
-            className="h-36 w-full rounded-xl object-cover md:h-40"
-          />
-        </div>
+        <p className="text-primary-500 text-xs font-semibold uppercase tracking-wider">Professional</p>
+        <Card className="mt-4 p-6 sm:p-7">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <h1 className="text-primary text-2xl font-semibold tracking-tight sm:text-3xl">
+                Welcome back, {user?.fullName ?? 'there'} 👋
+              </h1>
+              <p className="text-secondary mt-2">
+                You have <span className="text-primary font-semibold">{upcomingTodayCount}</span> upcoming booking
+                {upcomingTodayCount === 1 ? '' : 's'} today.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:w-[22rem]">
+              <div className="rounded-2xl border border-slate-200/80 bg-white/50 p-4 dark:border-slate-700/70 dark:bg-slate-900/30">
+                <p className="text-muted text-xs font-semibold uppercase tracking-wide">Upcoming</p>
+                <p className="text-primary mt-1 text-2xl font-semibold tabular-nums">{upcomingCount}</p>
+              </div>
+              <div className="rounded-2xl border border-slate-200/80 bg-white/50 p-4 dark:border-slate-700/70 dark:bg-slate-900/30">
+                <p className="text-muted text-xs font-semibold uppercase tracking-wide">Completed</p>
+                <p className="text-primary mt-1 text-2xl font-semibold tabular-nums">{completedCount}</p>
+              </div>
+            </div>
+          </div>
+        </Card>
       </div>
 
       <div className="ui-card overflow-hidden shadow-ui-md">
-        <div className="flex flex-wrap border-b border-slate-700/70 bg-slate-900/40">
+        <div className="bg-secondary flex flex-wrap border-b border-slate-700/40 dark:border-slate-700/70 dark:bg-slate-900/40">
           <button
             type="button"
             onClick={() => setActiveTab('profile')}
@@ -199,14 +223,22 @@ export function ProfessionalDashboard() {
         </div>
 
         <div className="p-6 sm:p-8">
-          {activeTab === 'profile' && (
-            <div className="mx-auto max-w-xl space-y-6">
-              <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5">
+          <AnimatePresence mode="wait">
+            {activeTab === 'profile' && (
+              <motion.div
+                key="profile"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.24 }}
+                className="mx-auto max-w-xl space-y-6"
+              >
+              <div className="rounded-xl border border-slate-200/80 bg-slate-100/60 p-5 dark:border-slate-700/70 dark:bg-slate-900/50">
                 <label className="ui-label">Professional type</label>
                 <select
                   value={professionalType}
                   onChange={(e) => setProfessionalType(e.target.value as ProfessionalType)}
-                  className="ui-input [&>option]:bg-white [&>option]:text-slate-900"
+                  className="ui-input"
                 >
                   <option value="doctor">Doctor</option>
                   <option value="tutor">Tutor</option>
@@ -250,20 +282,27 @@ export function ProfessionalDashboard() {
               <button type="button" onClick={updateProfile} className="ui-btn-primary w-full py-3">
                 Save profile
               </button>
-            </div>
-          )}
+              </motion.div>
+            )}
 
-          {activeTab === 'availability' && (
-            <div className="space-y-10">
-              <section className="rounded-2xl border border-slate-700/70 bg-slate-900/40 p-6">
-                <h3 className="mb-6 text-lg font-semibold text-white">Add time slot</h3>
+            {activeTab === 'availability' && (
+              <motion.div
+                key="availability"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.24 }}
+                className="space-y-10"
+              >
+              <section className="bg-secondary rounded-2xl border border-slate-200/80 p-6 dark:border-slate-700/70 dark:bg-slate-900/40">
+                <h3 className="text-primary mb-6 text-lg font-semibold">Add time slot</h3>
                 <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
                   <div>
                     <label className="ui-label">Service</label>
                     <select
                       value={selectedService}
                       onChange={(e) => setSelectedService(e.target.value)}
-                      className="ui-input [&>option]:bg-white [&>option]:text-slate-900"
+                      className="ui-input"
                     >
                       <option value="">Select a service</option>
                       {services.map((service) => (
@@ -273,7 +312,7 @@ export function ProfessionalDashboard() {
                       ))}
                     </select>
                     {services.length === 0 && (
-                      <p className="mt-2 text-sm leading-relaxed text-amber-800">
+                      <p className="mt-2 text-sm leading-relaxed text-amber-700 dark:text-amber-300">
                         No services for your professional type yet. Confirm <strong>Profile → Professional type</strong>,
                         save, refresh, or restart the API once so core services seed.
                       </p>
@@ -305,24 +344,24 @@ export function ProfessionalDashboard() {
               </section>
 
               <section>
-                <h3 className="mb-4 text-lg font-semibold text-white">Your schedule</h3>
+                <h3 className="text-primary mb-4 text-lg font-semibold">Your schedule</h3>
                 <div className="max-h-[28rem] space-y-3 overflow-y-auto">
                   {timeSlots.map((slot) => (
                     <div
                       key={slot._id}
-                    className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-700/70 bg-slate-900/45 px-4 py-4 shadow-sm"
+                    className="bg-secondary dark:bg-slate-900/45 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200/80 px-4 py-4 shadow-sm dark:border-slate-700/70"
                     >
                       <div className="flex items-center gap-3">
                         <Calendar size={18} className="text-brand-600" />
                         <div>
-                          <p className="font-medium text-white">
+                          <p className="text-primary font-medium">
                             {new Date(slot.startTime).toLocaleDateString(undefined, {
                               weekday: 'short',
                               month: 'short',
                               day: 'numeric',
                             })}
                           </p>
-                          <p className="flex items-center gap-1 text-sm text-slate-300">
+                          <p className="text-secondary flex items-center gap-1 text-sm">
                             <Clock size={14} />
                             {new Date(slot.startTime).toLocaleTimeString([], {
                               hour: '2-digit',
@@ -337,15 +376,7 @@ export function ProfessionalDashboard() {
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                            slot.isAvailable
-                              ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-600/15'
-                              : 'bg-slate-100 text-slate-600 ring-1 ring-slate-400/20'
-                          }`}
-                        >
-                          {slot.isAvailable ? 'Open' : 'Booked'}
-                        </span>
+                        <StatusBadge status={slot.isAvailable ? 'open' : 'booked'} className="px-3 py-1 text-xs" />
                         {slot.isAvailable && (
                           <button
                             type="button"
@@ -360,51 +391,51 @@ export function ProfessionalDashboard() {
                     </div>
                   ))}
                   {timeSlots.length === 0 && (
-                    <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 py-12 text-center text-sm text-slate-500">
+                    <p className="text-muted rounded-xl border border-dashed border-slate-300 bg-slate-100 py-12 text-center text-sm dark:border-slate-700 dark:bg-slate-900/40">
                       No slots yet. Add your first availability above.
                     </p>
                   )}
                 </div>
               </section>
-            </div>
-          )}
+              </motion.div>
+            )}
 
-          {activeTab === 'bookings' && (
-            <div>
-              <h3 className="mb-6 text-lg font-semibold text-white">Incoming requests</h3>
+            {activeTab === 'bookings' && (
+              <motion.div
+                key="bookings"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.24 }}
+              >
+              <h3 className="text-primary mb-6 text-lg font-semibold">Incoming requests</h3>
               <div className="space-y-4">
                 {bookings.map((booking) => (
                   <article
                     key={booking._id}
-                    className="rounded-2xl border border-slate-700/70 bg-slate-900/45 p-6 shadow-sm transition-shadow hover:shadow-ui"
+                    className="bg-secondary dark:bg-slate-900/45 rounded-2xl border border-slate-200/80 p-6 shadow-sm transition-shadow hover:shadow-ui dark:border-slate-700/70"
                   >
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
                       <div className="min-w-0 flex-1 space-y-3">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h4 className="font-semibold text-white">{booking.clientId.fullName}</h4>
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide ring-1 ring-inset ${bookingStatusBadge(
-                              booking.status
-                            )}`}
-                          >
-                            {booking.status}
-                          </span>
+                          <h4 className="text-primary font-semibold">{booking.clientId.fullName}</h4>
+                          <StatusBadge status={booking.status} />
                         </div>
-                        <dl className="space-y-1 text-sm text-slate-600">
+                        <dl className="text-secondary space-y-1 text-sm">
                           <div>
-                            <span className="font-medium text-slate-800">Service:</span> {booking.serviceId.name}
+                            <span className="text-primary font-medium">Service:</span> {booking.serviceId.name}
                           </div>
                           <div>
-                            <span className="font-medium text-slate-800">Time:</span>{' '}
+                            <span className="text-primary font-medium">Time:</span>{' '}
                             {new Date(booking.timeSlotId.startTime).toLocaleString()}
                           </div>
                           <div>
-                            <span className="font-medium text-slate-800">Amount:</span>{' '}
+                            <span className="text-primary font-medium">Amount:</span>{' '}
                             <span className="font-semibold text-emerald-700">${booking.totalAmount}</span>
                           </div>
                           {booking.notes && (
-                            <div className="text-slate-600">
-                              <span className="font-medium text-slate-800">Notes:</span> {booking.notes}
+                            <div className="text-secondary">
+                              <span className="text-primary font-medium">Notes:</span> {booking.notes}
                             </div>
                           )}
                         </dl>
@@ -445,15 +476,16 @@ export function ProfessionalDashboard() {
                   </article>
                 ))}
                 {bookings.length === 0 && (
-                  <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 py-16 text-center">
-                    <AlertCircle className="mx-auto mb-4 h-14 w-14 text-slate-300" strokeWidth={1.25} />
-                    <p className="font-medium text-slate-700">No bookings yet</p>
-                    <p className="mt-1 text-sm text-slate-500">New client requests will appear here.</p>
+                  <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-100/50 py-16 text-center dark:border-slate-700 dark:bg-slate-900/40">
+                    <AlertCircle className="text-muted mx-auto mb-4 h-14 w-14" strokeWidth={1.25} />
+                    <p className="text-primary font-medium">No bookings yet</p>
+                    <p className="text-muted mt-1 text-sm">New client requests will appear here.</p>
                   </div>
                 )}
               </div>
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
       <SupportChat />

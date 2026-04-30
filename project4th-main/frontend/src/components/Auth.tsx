@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { CalendarDays, Eye, EyeOff, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
+import { CalendarDays, Eye, EyeOff, LogIn, ShieldCheck, Shield, Sparkles, Zap, UserPlus } from 'lucide-react';
 import type { ProfessionalType } from '../lib/api';
+import { Button } from './ui/Button';
+import { Card } from './ui/Card';
+import { Input } from './ui/Input';
+import { motion } from 'framer-motion';
 
 export function Auth() {
   const [isLogin, setIsLogin] = useState(true);
@@ -40,8 +44,16 @@ export function Auth() {
     { title: 'Meet', body: 'Get confirmations and updates in one place.' },
   ];
 
+  const features = [
+    { title: 'Clarity-first dashboards', body: 'Everything important, nothing extra.', icon: Sparkles },
+    { title: 'Fast booking flow', body: 'Find availability and reserve in seconds.', icon: Zap },
+    { title: 'Secure by default', body: 'JWT auth and role-based access.', icon: Shield },
+  ] as const;
+
+  const trust = ['Role-based access', 'MongoDB + Express API', 'Modern React + Tailwind', 'Light + dark mode'] as const;
+
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#0f1115]">
+    <div className="bg-primary relative min-h-screen overflow-hidden">
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.35]"
         style={{
@@ -50,24 +62,48 @@ export function Auth() {
           backgroundSize: '48px 48px',
         }}
       />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-gradient-to-b from-brand-900/40 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-gradient-to-b from-primary-500/25 to-transparent" />
 
       <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-4 py-12 lg:flex-row lg:items-center lg:gap-16 lg:py-16">
         <div className="mb-12 max-w-xl lg:mb-0">
           <div className="mb-8 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-ui-md">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-gradient text-white shadow-ui-md">
               <CalendarDays size={26} />
             </div>
-            <span className="text-xl font-semibold tracking-tight text-white">OintmentPro</span>
+            <span className="text-primary text-xl font-semibold tracking-tight">OintmentPro</span>
           </div>
-          <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+          <motion.h1
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24 }}
+            className="text-primary text-4xl font-semibold tracking-tight sm:text-5xl"
+          >
             Appointment scheduling built for clarity.
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-slate-300">
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, delay: 0.04 }}
+            className="text-secondary mt-4 text-lg leading-relaxed"
+          >
             Clients book verified slots; professionals manage availability and confirmations — without noise.
-          </p>
+          </motion.p>
 
-          <div className="mt-8 overflow-hidden rounded-2xl border border-white/80 bg-white/80 p-3 shadow-ui-md backdrop-blur-sm">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, delay: 0.08 }}
+            className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center"
+          >
+            <Button type="button" onClick={() => setIsLogin(false)} className="px-6 py-3 text-base">
+              Create an account
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => setIsLogin(true)} className="px-6 py-3 text-base">
+              Sign in
+            </Button>
+          </motion.div>
+
+          <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/85 p-3 shadow-ui-md backdrop-blur-sm dark:border-white/15 dark:bg-white/5">
             <img
               src="/images/ointmentpro_landing_mockup.svg"
               alt="Dashboard preview"
@@ -75,32 +111,49 @@ export function Auth() {
             />
           </div>
 
-          <ul className="mt-8 space-y-5">
-            {steps.map((s, i) => (
-              <li key={s.title} className="flex gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-sm font-semibold text-brand-300 shadow-sm">
-                  {i + 1}
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {features.map((f) => (
+              <Card key={f.title} interactive className="p-5">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-500/12 text-primary-500 ring-1 ring-primary-500/20">
+                    <f.icon size={18} />
+                  </div>
+                  <div>
+                    <p className="text-primary font-semibold">{f.title}</p>
+                    <p className="text-secondary mt-1 text-sm">{f.body}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-semibold text-white">{s.title}</p>
-                  <p className="text-sm text-slate-300">{s.body}</p>
-                </div>
-              </li>
+              </Card>
             ))}
-          </ul>
+          </div>
 
-          <div className="mt-8 flex items-center gap-2 text-sm text-slate-400">
-            <ShieldCheck className="text-brand-600" size={18} />
+          <div className="mt-8 flex flex-wrap items-center gap-2">
+            <span className="text-muted text-xs font-semibold uppercase tracking-wide">Trusted foundations</span>
+            <div className="h-px w-10 bg-slate-200/80 dark:bg-slate-700/70" />
+            <div className="flex flex-wrap gap-2">
+              {trust.map((t) => (
+                <span
+                  key={t}
+                  className="rounded-full border border-slate-200/80 bg-white/60 px-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-700/70 dark:bg-slate-900/40 dark:text-slate-200"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="text-muted mt-8 flex items-center gap-2 text-sm">
+            <ShieldCheck className="text-primary-500" size={18} />
             Secure sign-in · Role-based dashboards
           </div>
         </div>
 
-        <div className="ui-card w-full max-w-md p-8 shadow-ui-lg lg:shrink-0">
+        <Card className="w-full max-w-md p-8 shadow-ui-lg lg:shrink-0">
           <div className="mb-8 text-center lg:text-left">
-            <h2 className="text-2xl font-semibold tracking-tight text-white">
+            <h2 className="text-primary text-2xl font-semibold tracking-tight">
               {isLogin ? 'Welcome back' : 'Create your account'}
             </h2>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="text-secondary mt-2 text-sm">
               {isLogin ? 'Sign in to continue to your dashboard.' : 'Choose how you will use OintmentPro.'}
             </p>
           </div>
@@ -111,7 +164,7 @@ export function Auth() {
                 <label htmlFor="fullName" className="ui-label">
                   Full name
                 </label>
-                <input
+                <Input
                   id="fullName"
                   type="text"
                   value={fullName}
@@ -127,7 +180,7 @@ export function Auth() {
               <label htmlFor="email" className="ui-label">
                 Email
               </label>
-              <input
+              <Input
                 id="email"
                 type="email"
                 value={email}
@@ -144,7 +197,7 @@ export function Auth() {
                 Password
               </label>
               <div className="relative">
-                <input
+                <Input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
@@ -155,14 +208,15 @@ export function Auth() {
                   required
                   minLength={6}
                 />
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 dark:text-slate-400"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={20} strokeWidth={1.75} /> : <Eye size={20} strokeWidth={1.75} />}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -191,7 +245,7 @@ export function Auth() {
               </div>
             )}
 
-            <button type="submit" disabled={loading} className="ui-btn-primary w-full py-3">
+            <Button type="submit" disabled={loading} className="w-full py-3">
               {loading ? (
                 <span className="inline-flex items-center gap-2">
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
@@ -208,10 +262,10 @@ export function Auth() {
                   Create account
                 </>
               )}
-            </button>
+            </Button>
           </form>
 
-          <p className="mt-8 text-center text-sm text-slate-300">
+          <p className="text-secondary mt-8 text-center text-sm">
             {isLogin ? "Don't have an account? " : 'Already registered? '}
             <button
               type="button"
@@ -220,12 +274,12 @@ export function Auth() {
                 setError('');
                 setShowPassword(false);
               }}
-              className="font-semibold text-brand-700 hover:text-brand-800"
+              className="font-semibold text-primary-500 hover:text-primary-600"
             >
               {isLogin ? 'Sign up' : 'Sign in'}
             </button>
           </p>
-        </div>
+        </Card>
       </div>
     </div>
   );

@@ -1,28 +1,44 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './public/**/*.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
+        primary: {
+          50: '#fff4eb',
+          100: '#ffe7d1',
+          200: '#ffd0a3',
+          300: '#ffb067',
+          400: '#ff8a33',
+          500: '#ff6a00',
+          600: '#e85f00',
+          700: '#c44f00',
+          800: '#9d4104',
+          900: '#7f360a',
+        },
         brand: {
-          50: '#fff7ed',
-          100: '#ffedd5',
-          200: '#fed7aa',
-          300: '#fdba74',
-          400: '#fb923c',
-          500: '#f97316',
-          600: '#ea580c',
-          700: '#c2410c',
-          800: '#9a3412',
-          900: '#7c2d12',
+          50: '#fff4eb',
+          100: '#ffe7d1',
+          200: '#ffd0a3',
+          300: '#ffb067',
+          400: '#ff8a33',
+          500: '#ff6a00',
+          600: '#e85f00',
+          700: '#c44f00',
+          800: '#9d4104',
+          900: '#7f360a',
         },
         surface: {
-          DEFAULT: '#111317',
-          muted: '#191c22',
+          DEFAULT: 'rgb(var(--bg-card) / <alpha-value>)',
+          muted: 'rgb(var(--bg-secondary) / <alpha-value>)',
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
+      backgroundImage: {
+        'primary-gradient': 'linear-gradient(135deg, #ff6a00 0%, #ff8a33 100%)',
       },
       boxShadow: {
         ui: '0 1px 2px 0 rgb(0 0 0 / 0.35), 0 1px 3px 0 rgb(0 0 0 / 0.25)',
