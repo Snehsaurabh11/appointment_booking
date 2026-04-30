@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { CalendarDays, Eye, EyeOff, LogIn, ShieldCheck, Shield, Sparkles, Zap, UserPlus } from 'lucide-react';
+import { CalendarDays, CheckCircle, Eye, EyeOff, LogIn, Search, ShieldCheck, Shield, Sparkles, UserPlus } from 'lucide-react';
 import type { ProfessionalType } from '../lib/api';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
 import { Input } from './ui/Input';
 import { motion } from 'framer-motion';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Auth() {
   const [isLogin, setIsLogin] = useState(true);
@@ -46,14 +47,20 @@ export function Auth() {
 
   const features = [
     { title: 'Clarity-first dashboards', body: 'Everything important, nothing extra.', icon: Sparkles },
-    { title: 'Fast booking flow', body: 'Find availability and reserve in seconds.', icon: Zap },
     { title: 'Secure by default', body: 'JWT auth and role-based access.', icon: Shield },
   ] as const;
 
-  const trust = ['Role-based access', 'MongoDB + Express API', 'Modern React + Tailwind', 'Light + dark mode'] as const;
+  const howItWorks = [
+    { title: 'Search Professionals', body: 'Find verified experts based on your needs', icon: Search },
+    { title: 'Book a Slot', body: 'Choose available time instantly', icon: CalendarDays },
+    { title: 'Get Confirmation', body: 'Receive instant confirmation and updates', icon: CheckCircle },
+  ] as const;
 
   return (
     <div className="bg-primary relative min-h-screen overflow-hidden">
+      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+        <ThemeToggle />
+      </div>
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.35]"
         style={{
@@ -127,17 +134,30 @@ export function Auth() {
             ))}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-2">
-            <span className="text-muted text-xs font-semibold uppercase tracking-wide">Trusted foundations</span>
-            <div className="h-px w-10 bg-slate-200/80 dark:bg-slate-700/70" />
-            <div className="flex flex-wrap gap-2">
-              {trust.map((t) => (
-                <span
-                  key={t}
-                  className="rounded-full border border-slate-200/80 bg-white/60 px-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-700/70 dark:bg-slate-900/40 dark:text-slate-200"
+          <div className="mt-10">
+            <div className="flex flex-col gap-1">
+              <p className="text-primary text-base font-semibold">How it works</p>
+              <p className="text-secondary text-sm">Book appointments in seconds with a simple flow</p>
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {howItWorks.map((item) => (
+                <Card
+                  key={item.title}
+                  className="p-5 shadow-sm transition-all duration-300 hover:shadow-ui-md"
+                  whileHover={{ scale: 1.05 }}
+                  transition={{ duration: 0.22 }}
                 >
-                  {t}
-                </span>
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-500/12 text-primary-500 ring-1 ring-primary-500/20">
+                      <item.icon size={18} />
+                    </div>
+                    <div>
+                      <p className="text-primary font-semibold">{item.title}</p>
+                      <p className="text-secondary mt-1 text-sm">{item.body}</p>
+                    </div>
+                  </div>
+                </Card>
               ))}
             </div>
           </div>
